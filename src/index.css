@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pine: #17302a;
+  --color-pine-soft: #24463d;
+  --color-oat: #efe8d8;
+  --color-cup: #fbf9f3;
+  --color-crema: #d9a441;
+  --color-berry: #8c2f39;
+  --font-display: "Young Serif", Georgia, serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--color-oat); color: var(--color-pine); font-family: var(--font-sans); }
+:focus-visible { outline: 3px solid var(--color-crema); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
