@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../supabaseClient'
-import { friendly } from '../errors'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useMoney } from '../useMoney'
+import { friendly } from '../errors'
+import { nameError, phoneError, onlyLetters, onlyDigits } from '../validators'
+import Field, { inputClass } from '../components/Field'
+import LocationPicker from '../components/LocationPicker'
 
-const empty = { name: '', phone: '', address: '', city: '', postal: '', notes: '' }
+const pos = (a) => (a?.latitude && a?.longitude ? { lat: Number(a.latitude), lng: Number(a.longitude) } : null)
 
 export default function Checkout() {
   const { user, profile, isSuspended } = useAuth()
@@ -15,14 +18,15 @@ export default function Checkout() {
   const nav = useNavigate()
   const [s, setS] = useState(null)
   const [addrs, setAddrs] = useState([])
-  const [f, setF] = useState(empty)
+  const [f, setF] = useState({ name: '', phone: '', address: '', notes: '' })
+  const [loc, setLoc] = useState(null)
   const [save, setSave] = useState(true)
+  const [errs, setErrs] = useState({})
   const [err, setErr] = useState(null)
   const [busy, setBusy] = useState(false)
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const up = (k, clean = (v) => v) => (e) => { setF({ ...f, [k]: clean(e.target.value) }); setErrs({ ...errs, [k]: '' }) }
 
-  const fill = (a) => setF({ name: a.recipient_name, phone: a.phone, address: a.address_line,
-    city: a.city ?? '', postal: a.postal_code ?? '', notes: a.delivery_notes ?? '' })
+  const fill = (a) => { setF({ name: a.recipient_name, phone: a.phone, address: a.address_line, notes: a.delivery_notes ?? '' }); setLoc(pos(a)) }
 
   useEffect(() => {
     supabase.from('store_settings').select('*').eq('id', 1).maybeSingle().then(({ data }) => setS(data))
@@ -30,26 +34,35 @@ export default function Checkout() {
       .then(({ data }) => { setAddrs(data ?? []); if (data?.[0]) fill(data[0]) })
   }, [])
   useEffect(() => {
-    if (profile) setF((p) => ({ ...p, name: p.name || profile.full_name || '', phone: p.phone || profile.phone || '' }))
+    if (!profile) return
+    setF((p) => ({ ...p, name: p.name || profile.full_name || '', phone: p.phone || profile.phone || '' }))
+    setLoc((l) => l ?? pos(profile))
   }, [profile])
 
   const fee = s && s.free_delivery_threshold && subtotal >= s.free_delivery_threshold ? 0 : Number(s?.delivery_fee ?? 0)
 
   const place = async (e) => {
-    e.preventDefault()
-    setBusy(true); setErr(null)
+    e.preventDefault(); setErr(null)
+    const er = {
+      name: nameError(f.name), phone: phoneError(f.phone),
+      address: f.address.trim().length >= 3 ? '' : 'Veuillez indiquer votre adresse (rue, repère…).',
+      loc: loc ? '' : 'Veuillez choisir votre position sur la carte.',
+    }
+    setErrs(er)
+    if (Object.values(er).some(Boolean)) return
+    setBusy(true)
     const { error } = await supabase.rpc('create_order', {
       p_items: items.map(({ type, id, quantity }) => ({ type, id, quantity })),
-      p_customer_name: f.name, p_customer_phone: f.phone, p_delivery_address: f.address,
-      p_delivery_city: f.city || null, p_delivery_postal_code: f.postal || null,
+      p_customer_name: f.name.trim(), p_customer_phone: f.phone, p_delivery_address: f.address.trim(),
+      p_delivery_latitude: loc.lat, p_delivery_longitude: loc.lng,
       p_delivery_notes: f.notes || null, p_payment_method: 'cash_on_delivery',
     })
     if (error) { setErr(friendly(error)); setBusy(false); return }
-    const known = addrs.some((a) => a.address_line === f.address && a.phone === f.phone)
+    const known = addrs.some((a) => a.address_line === f.address.trim() && a.phone === f.phone)
     if (save && !known) {
       await supabase.from('customer_addresses').insert({
-        user_id: user.id, label: addrs.length ? 'Other' : 'Home', recipient_name: f.name, phone: f.phone,
-        address_line: f.address, city: f.city || null, postal_code: f.postal || null,
+        user_id: user.id, label: addrs.length ? 'Autre' : 'Domicile', recipient_name: f.name.trim(), phone: f.phone,
+        address_line: f.address.trim(), latitude: loc.lat, longitude: loc.lng,
         delivery_notes: f.notes || null, is_default: addrs.length === 0,
       })
     }
@@ -58,66 +71,64 @@ export default function Checkout() {
 
   if (!items.length) return (
     <main className="mx-auto max-w-xl px-5 py-20 text-center">
-      <h1 className="font-display text-3xl">Your cart is empty</h1>
-      <Link to="/#menu" className="mt-6 inline-block rounded bg-pine px-5 py-3 font-medium text-oat">Browse the menu</Link>
+      <h1 className="font-display text-3xl">Votre panier est vide</h1>
+      <Link to="/#menu" className="mt-6 inline-block rounded bg-pine px-5 py-3 font-medium text-oat">Voir le menu</Link>
     </main>
   )
 
-  const input = 'w-full rounded border border-pine/30 bg-cup px-3 py-2.5'
   return (
     <main className="mx-auto grid max-w-5xl gap-10 px-5 py-12 md:grid-cols-[1fr_340px]">
-      <form onSubmit={place} className="space-y-4">
-        <h1 className="font-display text-4xl">Delivery details</h1>
-        {isSuspended && <p role="alert" className="text-berry">Your account is suspended. Please contact the shop to order.</p>}
+      <form noValidate onSubmit={place} className="space-y-4">
+        <h1 className="font-display text-4xl">Informations de livraison</h1>
+        {isSuspended && <p role="alert" className="text-berry">Votre compte est suspendu. Contactez la boutique pour commander.</p>}
         {addrs.length > 1 && (
-          <label className="block text-sm font-medium">Saved addresses
-            <select className={input} onChange={(e) => fill(addrs.find((a) => a.id === e.target.value))}>
-              {addrs.map((a) => <option key={a.id} value={a.id}>{a.label}: {a.address_line}</option>)}
+          <Field label="Adresses enregistrées">
+            <select className={inputClass} onChange={(e) => fill(addrs.find((a) => a.id === e.target.value))}>
+              {addrs.map((a) => <option key={a.id} value={a.id}>{a.label} : {a.address_line}</option>)}
             </select>
-          </label>
+          </Field>
         )}
-        <label className="block text-sm font-medium">Full name<input required className={input} value={f.name} onChange={set('name')} /></label>
-        <label className="block text-sm font-medium">Phone number<input required type="tel" className={input} value={f.phone} onChange={set('phone')} /></label>
-        <label className="block text-sm font-medium">Delivery address<input required className={input} value={f.address} onChange={set('address')} /></label>
-        <div className="grid grid-cols-2 gap-4">
-          <label className="block text-sm font-medium">City<input className={input} value={f.city} onChange={set('city')} /></label>
-          <label className="block text-sm font-medium">Postal code<input className={input} value={f.postal} onChange={set('postal')} /></label>
-        </div>
-        <label className="block text-sm font-medium">Notes for the delivery
-          <textarea rows={3} className={input} value={f.notes} onChange={set('notes')} placeholder="Floor, door code, best time to call" />
-        </label>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />Save these details for next time</label>
-        <p className="text-sm text-pine/70">Payment: cash on delivery.</p>
+        <Field label="Nom complet" error={errs.name}><input className={inputClass} maxLength={100} value={f.name} onChange={up('name', onlyLetters)} /></Field>
+        <Field label="Téléphone (8 chiffres)" error={errs.phone}><input className={inputClass} inputMode="numeric" maxLength={8} value={f.phone} onChange={up('phone', onlyDigits)} /></Field>
+        <Field label="Adresse de livraison" error={errs.address}><input className={inputClass} maxLength={200} value={f.address} onChange={up('address')} placeholder="Rue, immeuble, repère…" /></Field>
+        <Field label="Ma position sur la carte" error={errs.loc}>
+          <LocationPicker value={loc} onChange={(v) => { setLoc(v); setErrs({ ...errs, loc: '' }) }} />
+        </Field>
+        <Field label="Notes pour la livraison">
+          <textarea rows={3} maxLength={500} className={inputClass} value={f.notes} onChange={up('notes')} placeholder="Étage, code de la porte, meilleur moment pour appeler" />
+        </Field>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} />Enregistrer ces informations pour la prochaine fois</label>
+        <p className="text-sm text-pine/70">Paiement : à la livraison, en espèces uniquement.</p>
         {err && <p role="alert" className="text-berry">{err}</p>}
         <button disabled={busy || isSuspended} className="w-full rounded bg-pine py-3 font-medium text-oat disabled:opacity-50">
-          {busy ? 'Placing order…' : `Place order, ${money(subtotal + fee)}`}
+          {busy ? 'Envoi de la commande…' : `Commander, ${money(subtotal + fee)}`}
         </button>
       </form>
 
       <aside className="h-fit border-2 border-pine bg-cup p-5">
-        <h2 className="font-display text-2xl">Your order</h2>
+        <h2 className="font-display text-2xl">Votre commande</h2>
         <ul className="mt-4 space-y-3">
           {items.map((i) => (
             <li key={`${i.type}-${i.id}`}>
               <div className="flex justify-between gap-2"><span>{i.name}</span><span className="tabular-nums">{money(i.price * i.quantity)}</span></div>
               {i.type !== 'custom_box' ? (
                 <span className="mt-1 flex items-center gap-2 text-sm">
-                  <button type="button" onClick={() => setQty(i.type, i.id, i.quantity - 1)} aria-label={`Remove one ${i.name}`} className="h-7 w-7 rounded-full border border-pine/40">-</button>
+                  <button type="button" onClick={() => setQty(i.type, i.id, i.quantity - 1)} aria-label={`Retirer un ${i.name}`} className="h-7 w-7 rounded-full border border-pine/40">-</button>
                   <span className="tabular-nums">{i.quantity}</span>
-                  <button type="button" onClick={() => setQty(i.type, i.id, i.quantity + 1)} aria-label={`Add one ${i.name}`} className="h-7 w-7 rounded-full border border-pine/40">+</button>
+                  <button type="button" onClick={() => setQty(i.type, i.id, i.quantity + 1)} aria-label={`Ajouter un ${i.name}`} className="h-7 w-7 rounded-full border border-pine/40">+</button>
                 </span>
               ) : (
-                <button type="button" onClick={() => setQty(i.type, i.id, 0)} className="mt-1 text-sm underline">Remove</button>
+                <button type="button" onClick={() => setQty(i.type, i.id, 0)} className="mt-1 text-sm underline">Retirer</button>
               )}
             </li>
           ))}
         </ul>
         <dl className="mt-5 space-y-1 border-t border-pine/20 pt-3 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Delivery</dt><dd className="tabular-nums">{fee ? money(fee) : 'Free'}</dd></div>
+          <div className="flex justify-between"><dt>Sous-total</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>
+          <div className="flex justify-between"><dt>Livraison</dt><dd className="tabular-nums">{fee ? money(fee) : 'Gratuite'}</dd></div>
           <div className="flex justify-between text-lg font-semibold"><dt>Total</dt><dd className="tabular-nums">{money(subtotal + fee)}</dd></div>
         </dl>
-        <p className="mt-3 text-xs text-pine/60">Final prices are confirmed by the shop when you place the order.</p>
+        <p className="mt-3 text-xs text-pine/60">Les prix définitifs sont confirmés par la boutique lors de la commande.</p>
       </aside>
     </main>
   )

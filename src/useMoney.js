@@ -1,13 +1,5 @@
-import { useEffect, useState } from 'react'
-import { supabase } from './supabaseClient'
+// Every price on the site is shown in Tunisian dinars, e.g. "12,500 DT".
+export const formatDT = (n) =>
+  new Intl.NumberFormat('fr-TN', { minimumFractionDigits: 3, maximumFractionDigits: 3 }).format(Number(n) || 0) + ' DT'
 
-let cached
-export function useMoney() {
-  const [cur, setCur] = useState(cached ?? 'EUR')
-  useEffect(() => {
-    if (cached) return
-    supabase.from('store_settings').select('currency').eq('id', 1).maybeSingle()
-      .then(({ data }) => { if (data) { cached = data.currency; setCur(cached) } })
-  }, [])
-  return (n) => new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(n)
-}
+export const useMoney = () => formatDT

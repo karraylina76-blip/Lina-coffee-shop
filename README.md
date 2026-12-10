@@ -1,16 +1,34 @@
-# React + Vite
+# LINA Coffee Shop: project guide
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## Start the site (every day)
+1. In VS Code: File > Open Folder > choose `coffee-shop`.
+2. In the terminal: `npm run dev`
+3. Open http://localhost:5173 (stop with Ctrl + C).
 
-Currently, two official plugins are available:
+## Where is what
+| I want to change...                          | Open this file                    |
+|----------------------------------------------|-----------------------------------|
+| Colors and fonts                             | `src/index.css`                   |
+| Logo                                         | `src/brand.js` (+ image in `public/`) |
+| Home page (hero, menu, boxes, hours, map)    | `src/pages/Storefront.jsx`        |
+| Login / create account                       | `src/pages/Auth.jsx`              |
+| "Build your own box"                         | `src/pages/BoxBuilder.jsx`        |
+| Cart and delivery details                    | `src/pages/Checkout.jsx`          |
+| Customer's order history                     | `src/pages/MyOrders.jsx`          |
+| Owner dashboard: orders / statistics         | `src/pages/admin/Orders.jsx`, `src/pages/admin/Analytics.jsx` |
+| Top menu bar                                 | `src/components/Navbar.jsx`       |
+| French / English texts                       | `src/i18n.jsx`                    |
+| Page addresses (/admin, /checkout...)        | `src/App.jsx`                     |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Files you can ignore (they come with the tools)
+`eslint.config.js`, `vite.config.js`, `package.json`, `package-lock.json`,
+`node_modules/`, `index.html`, `.gitignore`, `.env.example`.
 
-## React Compiler
+## Never share
+`.env` holds your Supabase keys. Never post it, and never put the
+`service_role` key anywhere in this project.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Where the data and the security live
+Supabase (online): tables, prices, orders, and the security rules.
+The scripts are in `coffee_shop_schema.sql` (already run) and
+`hardening.sql` (run once).

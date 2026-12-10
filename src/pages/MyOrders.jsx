@@ -5,7 +5,7 @@ import { friendly } from '../errors'
 import { useMoney } from '../useMoney'
 
 const STEPS = ['pending', 'preparing', 'out_for_delivery', 'delivered']
-const LABEL = { pending: 'Received', preparing: 'Being prepared', out_for_delivery: 'On its way', delivered: 'Delivered', cancelled: 'Cancelled' }
+const LABEL = { pending: 'Reçue', preparing: 'En préparation', out_for_delivery: 'En livraison', delivered: 'Livrée', cancelled: 'Annulée' }
 
 function Details({ d }) {
   const list = Array.isArray(d) ? d : d?.items
@@ -32,18 +32,18 @@ export default function MyOrders() {
   }, [])
 
   const cancel = async (id) => {
-    if (!window.confirm('Cancel this order?')) return
+    if (!window.confirm('Annuler cette commande ?')) return
     const { error } = await supabase.rpc('cancel_my_order', { p_order_id: id })
     if (error) alert(friendly(error))
     load()
   }
 
-  if (!orders) return <p className="p-16 text-center text-pine/70">Loading your orders…</p>
+  if (!orders) return <p className="p-16 text-center text-pine/70">Chargement de vos commandes…</p>
   return (
     <main className="mx-auto max-w-3xl px-5 py-12">
-      <h1 className="font-display text-4xl">My orders</h1>
+      <h1 className="font-display text-4xl">Mes commandes</h1>
       {!orders.length && (
-        <p className="mt-6">You have no orders yet. <Link to="/#menu" className="underline">Browse the menu</Link></p>
+        <p className="mt-6">Vous n’avez pas encore de commande. <Link to="/#menu" className="underline">Voir le menu</Link></p>
       )}
       <div className="mt-8 space-y-6">
         {orders.map((o) => {
@@ -51,8 +51,8 @@ export default function MyOrders() {
           return (
             <article key={o.id} className="border-2 border-pine bg-cup p-5">
               <header className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="font-display text-2xl">Order #{o.order_number}</h2>
-                <span className="text-sm text-pine/70">{new Date(o.created_at).toLocaleString()}</span>
+                <h2 className="font-display text-2xl">Commande n° {o.order_number}</h2>
+                <span className="text-sm text-pine/70">{new Date(o.created_at).toLocaleString('fr-FR')}</span>
               </header>
               <p className={`mt-2 font-medium ${o.status === 'cancelled' ? 'text-berry' : ''}`}>{LABEL[o.status]}</p>
               {o.status !== 'cancelled' && (
@@ -63,17 +63,17 @@ export default function MyOrders() {
               <ul className="mt-4 space-y-1">
                 {o.order_items.map((i) => (
                   <li key={i.id}>
-                    <div className="flex justify-between"><span>{i.quantity} x {i.item_name}</span><span className="tabular-nums">{money(i.line_total)}</span></div>
+                    <div className="flex justify-between"><span>{i.quantity} × {i.item_name}</span><span className="tabular-nums">{money(i.line_total)}</span></div>
                     <Details d={i.details} />
                   </li>
                 ))}
               </ul>
               <dl className="mt-4 border-t border-pine/20 pt-3 text-sm">
-                <div className="flex justify-between"><dt>Delivery</dt><dd className="tabular-nums">{money(o.delivery_fee)}</dd></div>
+                <div className="flex justify-between"><dt>Livraison</dt><dd className="tabular-nums">{money(o.delivery_fee)}</dd></div>
                 <div className="flex justify-between text-base font-semibold"><dt>Total</dt><dd className="tabular-nums">{money(o.total_amount)}</dd></div>
               </dl>
-              <p className="mt-3 text-sm text-pine/70">Delivered to {o.delivery_address}{o.delivery_city ? `, ${o.delivery_city}` : ''}</p>
-              {o.status === 'pending' && <button onClick={() => cancel(o.id)} className="mt-3 text-sm underline">Cancel this order</button>}
+              <p className="mt-3 text-sm text-pine/70">Livraison à : {o.delivery_address}</p>
+              {o.status === 'pending' && <button onClick={() => cancel(o.id)} className="mt-3 text-sm underline">Annuler cette commande</button>}
             </article>
           )
         })}

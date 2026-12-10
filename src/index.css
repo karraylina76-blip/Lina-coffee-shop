@@ -15,3 +15,5 @@ html { scroll-behavior: smooth; }
 body { background: var(--color-oat); color: var(--color-pine); font-family: var(--font-sans); }
 :focus-visible { outline: 3px solid var(--color-crema); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.leaflet-container { isolation: isolate; font-family: inherit; }

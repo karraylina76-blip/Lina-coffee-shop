@@ -73,7 +73,7 @@ export default function Orders() {
                   <p className="text-sm text-pine/70">{new Date(o.created_at).toLocaleString(locale)}</p>
                 </div>
                 <select value={o.status} disabled={final} onChange={(e) => setStatus(o.id, e.target.value)}
-                  aria-label="Status" className="rounded border border-pine/40 bg-white px-3 py-2 font-medium disabled:opacity-60">
+                  aria-label="Statut" className="rounded border border-pine/40 bg-white px-3 py-2 font-medium disabled:opacity-60">
                   {STATUSES.map((s) => <option key={s} value={s}>{t(s)}</option>)}
                 </select>
               </header>

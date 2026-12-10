@@ -14,13 +14,13 @@ import { useAuth } from './context/AuthContext'
 function RequireAuth({ children }) {
   const { user, loading } = useAuth()
   const loc = useLocation()
-  if (loading) return <p className="p-16 text-center text-pine/70">Loading…</p>
+  if (loading) return <p className="p-16 text-center text-pine/70">Chargement…</p>
   return user ? children : <Navigate to="/auth" replace state={{ from: loc.pathname }} />
 }
 
 function RequireAdmin({ children }) {
   const { user, isAdmin, loading } = useAuth()
-  if (loading) return <p className="p-16 text-center text-pine/70">Loading…</p>
+  if (loading) return <p className="p-16 text-center text-pine/70">Chargement…</p>
   if (!user) return <Navigate to="/auth" replace state={{ from: '/admin' }} />
   return isAdmin ? children : <Navigate to="/" replace />
 }
