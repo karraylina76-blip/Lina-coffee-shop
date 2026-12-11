@@ -4,6 +4,8 @@ import { supabase } from '../supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useMoney } from '../useMoney'
+import { useToast } from '../context/ToastContext'
+import { CartIcon } from '../components/Icons'
 import { friendly } from '../errors'
 import { nameError, phoneError, onlyLetters, onlyDigits } from '../validators'
 import Field, { inputClass } from '../components/Field'
@@ -16,6 +18,7 @@ export default function Checkout() {
   const { items, setQty, clear, subtotal } = useCart()
   const money = useMoney()
   const nav = useNavigate()
+  const toast = useToast()
   const [s, setS] = useState(null)
   const [addrs, setAddrs] = useState([])
   const [f, setF] = useState({ name: '', phone: '', address: '', notes: '' })
@@ -51,7 +54,7 @@ export default function Checkout() {
     setErrs(er)
     if (Object.values(er).some(Boolean)) return
     setBusy(true)
-    const { error } = await supabase.rpc('create_order', {
+    const { data: orderId, error } = await supabase.rpc('create_order', {
       p_items: items.map(({ type, id, quantity }) => ({ type, id, quantity })),
       p_customer_name: f.name.trim(), p_customer_phone: f.phone, p_delivery_address: f.address.trim(),
       p_delivery_latitude: loc.lat, p_delivery_longitude: loc.lng,
@@ -66,7 +69,7 @@ export default function Checkout() {
         delivery_notes: f.notes || null, is_default: addrs.length === 0,
       })
     }
-    clear(); nav('/orders')
+    clear(); toast('Votre commande a bien été envoyée.', 'success'); nav('/orders', { state: { placedId: orderId } })
   }
 
   if (!items.length) return (
@@ -106,7 +109,7 @@ export default function Checkout() {
       </form>
 
       <aside className="h-fit border-2 border-pine bg-cup p-5">
-        <h2 className="font-display text-2xl">Votre commande</h2>
+        <h2 className="flex items-center gap-2 font-display text-2xl"><CartIcon /> Votre commande</h2>
         <ul className="mt-4 space-y-3">
           {items.map((i) => (
             <li key={`${i.type}-${i.id}`}>

@@ -26,6 +26,7 @@ const DB = [
   [/Too many orders/, 'Trop de commandes en peu de temps. Réessayez plus tard.'],
   [/too many unfinished/, 'Trop de coffrets non terminés. Supprimez-en quelques-uns.'],
   [/up to 10 addresses/, 'Vous pouvez enregistrer 10 adresses au maximum.'],
+  [/can be edited/, 'Cette commande ne peut plus être modifiée : elle est déjà en préparation ou terminée.'],
   [/pending orders can be cancelled/, 'Seules vos commandes en attente peuvent être annulées.'],
   [/can no longer change status/, 'Cette commande est terminée : son statut ne peut plus changer.'],
   [/required/, 'Le nom, le téléphone et l’adresse sont obligatoires.'],

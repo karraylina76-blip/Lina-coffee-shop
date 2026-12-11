@@ -54,7 +54,7 @@ export default function Auth() {
               <input className={inputClass} maxLength={100} autoComplete="name" value={f.full_name} onChange={up('full_name', onlyLetters)} placeholder="Lettres uniquement" />
             </Field>
             <Field label="Numéro de téléphone (8 chiffres)" error={errs.phone}>
-              <input className={inputClass} inputMode="numeric" maxLength={8} autoComplete="tel-national" value={f.phone} onChange={up('phone', onlyDigits)} placeholder="92182365" />
+              <input className={inputClass} inputMode="numeric" maxLength={8} autoComplete="tel-national" value={f.phone} onChange={up('phone', onlyDigits)} placeholder="XX XXX XXX" />
             </Field>
           </>
         )}

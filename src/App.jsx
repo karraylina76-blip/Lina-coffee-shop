@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Navbar from './components/Navbar'
+import OrderNotifier from './components/OrderNotifier'
 import Storefront from './pages/Storefront'
 import Auth from './pages/Auth'
 import BoxBuilder from './pages/BoxBuilder'
@@ -52,6 +53,7 @@ export default function App() {
   return (
     <>
       <ScrollToHash />
+      <OrderNotifier />
       <Navbar />
       <Routes>
         <Route path="/" element={<Storefront />} />

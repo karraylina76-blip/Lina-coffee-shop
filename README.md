@@ -81,6 +81,7 @@ L'interface est entièrement en français et les prix sont en dinars tunisiens (
    | 2 | `02_hardening.sql` | Limites anti-abus et validations côté serveur |
    | 3 | `03_migration_v2.sql` | Position du client, coordonnées de la boutique, règles téléphone et nom |
    | 4 | `04_migration_v3.sql` | Thème du site, stockage des photos |
+| 5 | `05_migration_v4.sql` | Audit de sécurité, modification d'une commande en attente |
 
 4. Lancer le site en local :
    ```bash

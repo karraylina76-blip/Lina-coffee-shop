@@ -1,5 +1,21 @@
+/* =====================================================================
+   LINA COFFEE SHOP : MASTER STYLESHEET (src/index.css)
+   Every custom style lives in this file. Search for a section title
+   (for example "NAVBAR") to find the rule you want to change.
+   Most pages also use Tailwind classes (bg-pine, text-oat, border-pine...)
+   that read the colors defined in section 1.
+   ===================================================================== */
 @import "tailwindcss";
 
+/* === 1. THEME COLORS & FONTS ===========================================
+   Change a value to change it on the whole site.
+   --color-pine  : main dark color (header, titles, buttons)
+   --color-oat   : page background and light text on dark areas
+   --color-ink   : normal text color
+   --color-crema : accent color (highlighted buttons, active link, badges)
+   --color-cup   : cards and light areas
+   --color-berry : error messages
+   The dashboard tab "Apparence" overrides these colors live for visitors. */
 @theme {
   --color-pine: #17302a;
   --color-pine-soft: #24463d;
@@ -11,12 +27,84 @@
   --font-display: "Young Serif", Georgia, serif;
   --font-sans: "Instrument Sans", system-ui, sans-serif;
 }
+/* Hover color of dark areas, always derived from --color-pine */
+:root { --color-pine-soft: color-mix(in srgb, var(--color-pine) 88%, white); }
 
+/* === 2. BASE (page, text, keyboard focus) ============================== */
 html { scroll-behavior: smooth; }
-body { background: var(--color-oat); color: var(--color-ink); background-image: var(--page-bg-image, none); background-size: cover; background-attachment: fixed; font-family: var(--font-sans); }
+body {
+  background: var(--color-oat);
+  color: var(--color-ink);
+  background-image: var(--page-bg-image, none); /* set by the dashboard */
+  background-size: cover;
+  background-attachment: fixed;
+  font-family: var(--font-sans);
+}
 :focus-visible { outline: 3px solid var(--color-crema); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+/* === 3. BUTTONS (.btn, .btn-primary, .btn-accent, .btn-outline) ======== */
+.btn { display: inline-block; border-radius: .25rem; padding: .5rem 1rem; font-weight: 500; transition: filter .2s, background-color .2s; }
+.btn:hover { filter: brightness(1.08); }
+.btn-primary { background: var(--color-pine); color: var(--color-oat); }   /* dark button */
+.btn-accent  { background: var(--color-crema); color: var(--color-pine); } /* highlighted button */
+.btn-outline { border: 1px solid currentColor; }                           /* transparent button */
+
+/* === 4. NAVBAR (.site-header) ========================================== */
+.site-header { box-shadow: 0 1px 0 rgb(255 255 255 / .08); }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: .5rem; transition: background-color .2s; }
+.icon-btn:hover { background: var(--color-pine-soft); }
+
+/* === 5. ACTIVE LINK EFFECTS (.nav-link, .drawer-link) ================== */
+/* The page or section you are on gets data-active="true": a filled pill, the accent color and an underline that slides in. */
+.nav-link { position: relative; display: block; padding: .4rem .8rem; border-radius: 9999px; transition: background-color .25s, color .25s; }
+.nav-link::after { content: ""; position: absolute; left: .8rem; right: .8rem; bottom: .1rem; height: 2px; border-radius: 2px; background: var(--color-crema); transform: scaleX(0); transform-origin: left; transition: transform .3s ease; }
+.nav-link:hover { background: var(--color-pine-soft); }
+.nav-link[data-active="true"] { background: var(--color-pine-soft); color: var(--color-crema); }
+.nav-link[data-active="true"]::after { transform: scaleX(1); }
+
+/* === 6. MOBILE DRAWER (.drawer, .drawer-backdrop, .drawer-link) ======== */
+/* Left slide-over menu, only used below the "md" breakpoint (768px). */
+.drawer-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(0 0 0 / .55); opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+.drawer-backdrop[data-open="true"] { opacity: 1; pointer-events: auto; }
+.drawer { position: fixed; inset: 0 auto 0 0; z-index: 50; display: flex; flex-direction: column; width: min(20rem, 85vw); padding: 1rem; overflow-y: auto; background: var(--color-pine); color: var(--color-oat); transform: translateX(-100%); transition: transform .3s ease; }
+.drawer[data-open="true"] { transform: none; }
+.drawer-link { display: flex; align-items: center; gap: .5rem; padding: .7rem .9rem; border-radius: .5rem; border-left: 3px solid transparent; transition: background-color .2s, border-color .2s, color .2s; }
+.drawer-link:hover { background: var(--color-pine-soft); }
+.drawer-link[data-active="true"] { background: var(--color-pine-soft); border-left-color: var(--color-crema); color: var(--color-crema); }
+@media (min-width: 768px) { .drawer, .drawer-backdrop { display: none; } }
+
+/* === 7. ACCOUNT MENU (.account, .account-btn, .account-menu) =========== */
+.account { position: relative; }
+.account-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 9999px; font-weight: 600; background: var(--color-crema); color: var(--color-pine); }
+.account-menu { position: absolute; right: 0; top: calc(100% + .5rem); z-index: 60; min-width: 15rem; padding: .5rem; border-radius: .5rem; background: var(--color-cup); color: var(--color-ink); box-shadow: 0 10px 30px rgb(0 0 0 / .25); }
+.account-menu-name { padding: .4rem .6rem 0; font-weight: 600; }
+.account-menu-mail { padding: 0 .6rem .5rem; font-size: .85rem; opacity: .7; border-bottom: 1px solid rgb(0 0 0 / .1); margin-bottom: .3rem; }
+.account-item { display: block; width: 100%; padding: .55rem .6rem; border-radius: .4rem; text-align: left; transition: background-color .2s; }
+.account-item:hover { background: rgb(0 0 0 / .06); }
+
+/* === 8. CART / PANIER (.cart-link, .cart-badge) ======================== */
+.cart-link { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: .5rem; transition: background-color .2s, color .2s; }
+.cart-link:hover { background: var(--color-pine-soft); }
+.cart-link[data-active="true"] { background: var(--color-pine-soft); color: var(--color-crema); }
+.cart-badge { position: absolute; top: -.1rem; right: -.1rem; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: 9999px; font-size: .75rem; font-weight: 700; line-height: 1.25rem; text-align: center; background: var(--color-crema); color: var(--color-pine); }
+
+/* === 9. NOTIFICATIONS (.toast-stack, .toast) and ORDER BANNER ========== */
+.toast-stack { position: fixed; left: 50%; bottom: 1rem; z-index: 70; display: flex; flex-direction: column; gap: .5rem; width: min(26rem, 92vw); transform: translateX(-50%); }
+.toast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1rem; border-radius: .5rem; background: var(--color-pine); color: var(--color-oat); box-shadow: 0 10px 30px rgb(0 0 0 / .3); animation: toast-in .3s ease; }
+.toast[data-kind="success"] { border-left: 4px solid var(--color-crema); }
+.toast button { font-size: 1.25rem; line-height: 1; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(.75rem); } to { opacity: 1; transform: none; } }
+.order-banner { display: flex; flex-direction: column; gap: .25rem; margin-top: 1.5rem; padding: 1rem 1.25rem; border-left: 4px solid var(--color-crema); background: var(--color-cup); }
+
+/* === 10. MAP (Leaflet) ================================================= */
 .leaflet-container { isolation: isolate; font-family: inherit; }
 
-:root { --color-pine-soft: color-mix(in srgb, var(--color-pine) 88%, white); }
+/* === 11. ADMIN DASHBOARD =============================================== */
+/* The dashboard uses Tailwind classes and the colors of section 1.
+   Its dedicated sidebar styles will be added here with the next update. */
+
+/* === 12. ACCESSIBILITY ================================================= */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .nav-link, .nav-link::after, .drawer, .drawer-backdrop, .drawer-link, .toast { transition: none; animation: none; }
+}
