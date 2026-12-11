@@ -9,6 +9,12 @@ import MyOrders from './pages/MyOrders'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminOrders from './pages/admin/Orders'
 import AdminAnalytics from './pages/admin/Analytics'
+import AdminCatalog from './pages/admin/Catalog'
+import AdminBoxes from './pages/admin/Boxes'
+import AdminShop from './pages/admin/Shop'
+import AdminAppearance from './pages/admin/Appearance'
+import { supabase } from './supabaseClient'
+import { applyTheme } from './theme'
 import { useAuth } from './context/AuthContext'
 
 function RequireAuth({ children }) {
@@ -40,6 +46,9 @@ function ScrollToHash() {
 }
 
 export default function App() {
+  useEffect(() => {
+    supabase.from('site_theme').select('*').eq('id', 1).maybeSingle().then(({ data }) => applyTheme(data))
+  }, [])
   return (
     <>
       <ScrollToHash />
@@ -53,6 +62,10 @@ export default function App() {
         <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
           <Route index element={<AdminOrders />} />
           <Route path="analytics" element={<AdminAnalytics />} />
+          <Route path="catalogue" element={<AdminCatalog />} />
+          <Route path="coffrets" element={<AdminBoxes />} />
+          <Route path="boutique" element={<AdminShop />} />
+          <Route path="apparence" element={<AdminAppearance />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

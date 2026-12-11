@@ -11,10 +11,11 @@ export default function Navbar() {
   const { t } = useLang()
   const { count } = useCart()
   const [name, setName] = useState('')
+  const [logo, setLogo] = useState(null)
 
   useEffect(() => {
-    supabase.from('store_settings').select('shop_name').eq('id', 1).maybeSingle()
-      .then(({ data }) => data && setName(data.shop_name))
+    supabase.from('store_settings').select('shop_name, logo_url').eq('id', 1).maybeSingle()
+      .then(({ data }) => { if (data) { setName(data.shop_name); setLogo(data.logo_url) } })
   }, [])
 
   const link = 'rounded px-2 py-1 hover:bg-pine-soft'
@@ -22,7 +23,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-20 bg-pine text-oat">
       <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
         <Link to="/" className="flex items-center gap-2 font-display text-xl">
-          {brand.logo && <img src={brand.logo} alt="" className="h-8" />}
+          {(logo || brand.logo) && <img src={logo || brand.logo} alt="" className="h-8" />}
           {name || 'LINA Coffee Shop'}
         </Link>
         <div className="flex flex-wrap items-center gap-1 text-sm">

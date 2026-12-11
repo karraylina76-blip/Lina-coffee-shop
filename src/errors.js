@@ -42,6 +42,7 @@ export function friendly(err) {
     }
   }
   if (err.code === '23514') return 'Vérifiez vos informations : un champ est trop long ou invalide.'
+  if (err.code === '23503') return 'Suppression impossible : cet élément est encore utilisé ailleurs.'
   if (err.code === '42501') return "Action non autorisée."
   console.error(err)
   return 'Une erreur est survenue. Veuillez réessayer.'

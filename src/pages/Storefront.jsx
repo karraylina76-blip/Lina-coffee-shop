@@ -19,9 +19,11 @@ function openNow(hours) {
   return c > o ? cur >= o && cur < c : cur >= o || cur < c
 }
 
-function MenuLine({ name, description, price, available, money, onAdd }) {
+function MenuLine({ name, description, price, available, money, onAdd, image }) {
   return (
-    <li className={available ? '' : 'opacity-55'}>
+    <li className={`flex gap-3 ${available ? '' : 'opacity-55'}`}>
+      {image && <img src={image} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded object-cover" />}
+      <div className="min-w-0 flex-1">
       <div className="flex items-baseline gap-2">
         <span className={`font-medium ${available ? '' : 'line-through'}`}>{name}</span>
         <span aria-hidden className="flex-1 -translate-y-1 border-b border-dotted border-pine/40" />
@@ -29,6 +31,7 @@ function MenuLine({ name, description, price, available, money, onAdd }) {
         {available && <button onClick={onAdd} aria-label={`Ajouter ${name} au panier`} className="ml-1 h-7 w-7 rounded-full border border-pine/40 hover:bg-pine hover:text-oat">+</button>}
       </div>
       {description && <p className="mt-0.5 max-w-md text-sm text-pine/70">{description}</p>}
+      </div>
     </li>
   )
 }
@@ -46,14 +49,15 @@ export default function Storefront() {
       supabase.from('categories').select('*').eq('is_active', true).order('sort_order'),
       supabase.from('articles').select('*').order('sort_order'),
       supabase.from('boxes').select('*, box_items(quantity, articles(name))').order('sort_order'),
-    ]).then(([s, h, c, a, b]) =>
-      setD({ s: s.data, h: h.data ?? [], c: c.data ?? [], a: a.data ?? [], b: b.data ?? [] }),
+      supabase.from('site_theme').select('*').eq('id', 1).maybeSingle(),
+    ]).then(([s, h, c, a, b, th]) =>
+      setD({ s: s.data, h: h.data ?? [], c: c.data ?? [], a: a.data ?? [], b: b.data ?? [], th: th.data }),
     )
   }, [])
 
   if (!d) return <p className="p-16 text-center text-pine/70">Chargement du menu…</p>
 
-  const { s, h, c, a, b } = d
+  const { s, h, c, a, b, th } = d
   const money = formatDT
   const today = h.find((x) => x.day_of_week === new Date().getDay())
   const isOpen = openNow(h)
@@ -63,7 +67,8 @@ export default function Storefront() {
   return (
     <main>
       {/* Hero */}
-      <section className="bg-pine text-oat">
+      <section className="bg-pine text-oat"
+        style={th?.banner_image_url ? { backgroundImage: `linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.55)), url("${th.banner_image_url.replace(/"/g, '%22')}")`, backgroundSize: 'cover', backgroundPosition: 'center' } : undefined}>
         <div className="mx-auto grid max-w-5xl gap-10 px-5 py-16 md:grid-cols-[1.4fr_1fr] md:py-24">
           <div>
             <h1 className="font-display text-5xl leading-tight md:text-7xl">{s?.shop_name ?? 'LINA Coffee Shop'}</h1>
@@ -104,7 +109,7 @@ export default function Storefront() {
         </div>
         <ul className="mt-8 grid gap-x-12 gap-y-6 md:grid-cols-2">
           {shown.map((x) => (
-            <MenuLine key={x.id} name={x.name} description={x.description} price={x.price} available={x.is_available} money={money}
+            <MenuLine key={x.id} name={x.name} description={x.description} image={x.image_url} price={x.price} available={x.is_available} money={money}
               onAdd={() => add({ type: 'article', id: x.id, name: x.name, price: x.price })} />
           ))}
         </ul>
@@ -119,6 +124,7 @@ export default function Storefront() {
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {b.map((x) => (
               <article key={x.id} className={`flex flex-col border-2 border-pine p-6 ${x.is_available ? '' : 'opacity-55'}`}>
+                {x.image_url && <img src={x.image_url} alt="" loading="lazy" className="mb-4 h-40 w-full object-cover" />}
                 <h3 className="font-display text-2xl">{x.name}</h3>
                 <p className="mt-2 text-sm text-pine/75">{x.description}</p>
                 <ul className="mt-4 flex-1 space-y-1 text-sm">
