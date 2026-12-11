@@ -24,7 +24,7 @@ export default function Navbar() {
       <nav className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3">
         <Link to="/" className="flex items-center gap-2 font-display text-xl">
           {(logo || brand.logo) && <img src={logo || brand.logo} alt="" className="h-8" />}
-          {name || 'LINA Coffee Shop'}
+          {name || 'LYNA Coffee Shop'}
         </Link>
         <div className="flex flex-wrap items-center gap-1 text-sm">
           <Link to="/#menu" className={link}>Menu</Link>
