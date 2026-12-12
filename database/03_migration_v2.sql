@@ -50,16 +50,16 @@ alter table public.orders add constraint orders_limits check (
 alter table public.orders drop constraint if exists orders_cash_only;
 alter table public.orders add constraint orders_cash_only check (payment_method = 'cash_on_delivery') not valid;
 
--- 4. Shop information and opening hours
+-- 4. Shop settings and opening hours
+--    The real address, phone number, contact name and map link are NOT stored in this file:
+--    they are entered in the dashboard (tab "Boutique") after installation.
 update public.store_settings set
   currency = 'TND', timezone = 'Africa/Tunis',
-  country = 'Tunisie', city = 'Sfax', address_line = 'Poudrière 2', postal_code = null,
-  latitude = null, longitude = null,                      -- remove the sample coordinates
-  google_maps_url = 'https://maps.app.goo.gl/sqP3cKUcwZ2wn6Y78?g_st=ic',
-  contact_name = 'Chokri Karray', phone = '92 182 365'
+  postal_code = null, latitude = null, longitude = null,
+  google_maps_url = null, contact_name = null, phone = null
 where id = 1;
 
 update public.working_hours set is_closed = false, open_time = '06:00', close_time = '17:00'
- where day_of_week between 1 and 6;                       -- Lundi à Samedi
+ where day_of_week between 1 and 6;                       -- Monday to Saturday
 update public.working_hours set is_closed = true, open_time = null, close_time = null
- where day_of_week = 0;                                   -- Dimanche
+ where day_of_week = 0;                                   -- Sunday

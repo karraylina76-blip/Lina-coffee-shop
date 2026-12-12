@@ -14,6 +14,9 @@ import AdminCatalog from './pages/admin/Catalog'
 import AdminBoxes from './pages/admin/Boxes'
 import AdminShop from './pages/admin/Shop'
 import AdminAppearance from './pages/admin/Appearance'
+import AdminDashboard from './pages/admin/Dashboard'
+import AdminContent from './pages/admin/Content'
+import AdminMaintenance from './pages/admin/Maintenance'
 import { supabase } from './supabaseClient'
 import { applyTheme } from './theme'
 import { useAuth } from './context/AuthContext'
@@ -47,6 +50,7 @@ function ScrollToHash() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
   useEffect(() => {
     supabase.from('site_theme').select('*').eq('id', 1).maybeSingle().then(({ data }) => applyTheme(data))
   }, [])
@@ -54,7 +58,7 @@ export default function App() {
     <>
       <ScrollToHash />
       <OrderNotifier />
-      <Navbar />
+      {!pathname.startsWith('/admin') && <Navbar />}
       <Routes>
         <Route path="/" element={<Storefront />} />
         <Route path="/auth" element={<Auth />} />
@@ -62,12 +66,15 @@ export default function App() {
         <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
         <Route path="/orders" element={<RequireAuth><MyOrders /></RequireAuth>} />
         <Route path="/admin" element={<RequireAdmin><AdminLayout /></RequireAdmin>}>
-          <Route index element={<AdminOrders />} />
+          <Route index element={<AdminDashboard />} />
+          <Route path="commandes" element={<AdminOrders />} />
           <Route path="analytics" element={<AdminAnalytics />} />
           <Route path="catalogue" element={<AdminCatalog />} />
           <Route path="coffrets" element={<AdminBoxes />} />
           <Route path="boutique" element={<AdminShop />} />
           <Route path="apparence" element={<AdminAppearance />} />
+          <Route path="contenu" element={<AdminContent />} />
+          <Route path="maintenance" element={<AdminMaintenance />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

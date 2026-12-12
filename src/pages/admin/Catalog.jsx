@@ -43,11 +43,15 @@ function ArticleForm({ initial, cats, isNew, onSave, onDelete }) {
   )
 }
 
-function CategoryRow({ c, onSave, onDelete }) {
+function CategoryRow({ c, onSave, onDelete, onMove, first, last }) {
   const [name, setName] = useState(c.name)
   const [on, setOn] = useState(c.is_active)
   return (
     <li className="flex flex-wrap items-center gap-3">
+      <span className="flex gap-1">
+        <button className="rounded border border-pine/40 px-2 py-1 disabled:opacity-30" disabled={first} onClick={() => onMove(-1)} aria-label={`Monter ${c.name}`}>↑</button>
+        <button className="rounded border border-pine/40 px-2 py-1 disabled:opacity-30" disabled={last} onClick={() => onMove(1)} aria-label={`Descendre ${c.name}`}>↓</button>
+      </span>
       <input className={`${inp} mt-0 max-w-xs`} maxLength={60} value={name} onChange={(e) => setName(e.target.value)} aria-label="Nom de la catégorie" />
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} />Visible</label>
       <button className={btn} onClick={() => name.trim().length >= 2 && onSave({ name: name.trim(), is_active: on })}>Enregistrer</button>
@@ -76,6 +80,12 @@ export default function Catalog() {
     if (error) { flash(friendly(error), true); return false }
     flash(ok); load(); return true
   }
+  const move = async (i, d) => { // changes the display order without deleting anything
+    const ids = cats.map((x) => x.id); const j = i + d
+    if (j < 0 || j >= ids.length) return
+    ;[ids[i], ids[j]] = [ids[j], ids[i]]
+    await run(supabase.rpc('admin_reorder_categories', { p_ids: ids }), 'Ordre enregistré.')
+  }
   const del = (table, id, what) => window.confirm(`Supprimer définitivement ${what} ?`) && run(supabase.from(table).delete().eq('id', id), 'Supprimé.')
 
   return (
@@ -83,8 +93,8 @@ export default function Catalog() {
       <Flash msg={msg} />
       <h2 className="font-display text-2xl">Catégories</h2>
       <ul className="mt-4 space-y-3">
-        {cats.map((c) => (
-          <CategoryRow key={c.id + c.updated_at} c={c}
+        {cats.map((c, i) => (
+          <CategoryRow key={c.id + c.updated_at} c={c} first={i === 0} last={i === cats.length - 1} onMove={(d) => move(i, d)}
             onSave={(v) => run(supabase.from('categories').update(v).eq('id', c.id))}
             onDelete={() => del('categories', c.id, 'cette catégorie')} />
         ))}
@@ -93,7 +103,7 @@ export default function Catalog() {
         <input className={`${inp} mt-0 max-w-xs`} maxLength={60} placeholder="Nouvelle catégorie" value={newCat} onChange={(e) => setNewCat(e.target.value)} />
         <button className={btn} onClick={async () => {
           if (newCat.trim().length < 2) return flash('Nom de catégorie trop court.', true)
-          if (await run(supabase.from('categories').insert({ name: newCat.trim(), slug: slugify(newCat) }), 'Catégorie ajoutée.')) setNewCat('')
+          if (await run(supabase.from('categories').insert({ name: newCat.trim(), slug: slugify(newCat), sort_order: Math.max(0, ...cats.map((x) => x.sort_order)) + 10 }), 'Catégorie ajoutée.')) setNewCat('')
         }}>Ajouter</button>
       </div>
 

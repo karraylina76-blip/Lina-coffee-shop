@@ -7,10 +7,10 @@ import { brand } from '../brand'
 import { CartIcon, CloseIcon, MenuIcon } from './Icons'
 
 const LINKS = [
-  { label: 'Menu', to: '/#menu', section: 'menu' },
-  { label: 'Coffrets', to: '/#boxes', section: 'boxes' },
-  { label: 'Composer mon coffret', to: '/build', route: '/build' },
-  { label: 'Nous rendre visite', to: '/#visit', section: 'visit' },
+  { key: 'menu', label: 'Menu', to: '/#menu', section: 'menu' },
+  { key: 'boxes', label: 'Coffrets', to: '/#boxes', section: 'boxes' },
+  { key: 'build', label: 'Composer mon coffret', to: '/build', route: '/build' },
+  { key: 'visit', label: 'Nous rendre visite', to: '/#visit', section: 'visit' },
 ]
 
 export default function Navbar() {
@@ -19,6 +19,7 @@ export default function Navbar() {
   const { pathname } = useLocation()
   const [name, setName] = useState('')
   const [logo, setLogo] = useState(null)
+  const [labels, setLabels] = useState({})
   const [section, setSection] = useState('')
   const [drawer, setDrawer] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -29,10 +30,17 @@ export default function Navbar() {
   const links = user ? [...LINKS, { label: 'Mes commandes', to: '/orders', route: '/orders' }] : LINKS
   const isActive = (l) => (l.section ? pathname === '/' && section === l.section : pathname.startsWith(l.route))
   const who = profile?.full_name || user?.email || ''
+  const text = (l) => labels[l.key] || l.label
 
   useEffect(() => {
     supabase.from('store_settings').select('shop_name, logo_url').eq('id', 1).maybeSingle()
       .then(({ data }) => { if (data) { setName(data.shop_name); setLogo(data.logo_url) } })
+  }, [])
+
+  // Names of the menu items, editable in the dashboard (tab "Contenu du site")
+  useEffect(() => {
+    supabase.from('page_sections').select('key, nav_label').then(({ data }) =>
+      setLabels(Object.fromEntries((data ?? []).filter((r) => r.nav_label).map((r) => [r.key, r.nav_label]))))
   }, [])
 
   // Highlights the section you are reading on the home page (scroll spy)
@@ -87,7 +95,7 @@ export default function Navbar() {
           <Brand />
           <ul className="hidden items-center gap-1 text-sm md:flex">
             {links.map((l) => (
-              <li key={l.label}><Link to={l.to} className="nav-link" data-active={isActive(l)} aria-current={isActive(l) ? 'page' : undefined}>{l.label}</Link></li>
+              <li key={l.label}><Link to={l.to} className="nav-link" data-active={isActive(l)} aria-current={isActive(l) ? 'page' : undefined}>{text(l)}</Link></li>
             ))}
           </ul>
           <div className="flex items-center gap-2">
@@ -125,7 +133,7 @@ export default function Navbar() {
         </div>
         <ul className="flex flex-col gap-1">
           {links.map((l) => (
-            <li key={l.label}><Link to={l.to} onClick={() => setDrawer(false)} className="drawer-link" data-active={isActive(l)} aria-current={isActive(l) ? 'page' : undefined}>{l.label}</Link></li>
+            <li key={l.label}><Link to={l.to} onClick={() => setDrawer(false)} className="drawer-link" data-active={isActive(l)} aria-current={isActive(l) ? 'page' : undefined}>{text(l)}</Link></li>
           ))}
           <li><Link to="/checkout" onClick={() => setDrawer(false)} className="drawer-link" data-active={pathname === '/checkout'}><CartIcon /> Panier{count > 0 && ` (${count})`}</Link></li>
           {isAdmin && <li><Link to="/admin" onClick={() => setDrawer(false)} className="drawer-link" data-active={pathname.startsWith('/admin')}>Tableau de bord</Link></li>}

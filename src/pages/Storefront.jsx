@@ -50,14 +50,16 @@ export default function Storefront() {
       supabase.from('articles').select('*').order('sort_order'),
       supabase.from('boxes').select('*, box_items(quantity, articles(name))').order('sort_order'),
       supabase.from('site_theme').select('*').eq('id', 1).maybeSingle(),
-    ]).then(([s, h, c, a, b, th]) =>
-      setD({ s: s.data, h: h.data ?? [], c: c.data ?? [], a: a.data ?? [], b: b.data ?? [], th: th.data }),
+      supabase.from('page_sections').select('*'),
+    ]).then(([s, h, c, a, b, th, ps]) =>
+      setD({ s: s.data, h: h.data ?? [], c: c.data ?? [], a: a.data ?? [], b: b.data ?? [], th: th.data, ps: ps.data ?? [] }),
     )
   }, [])
 
   if (!d) return <p className="p-16 text-center text-pine/70">Chargement du menu…</p>
 
-  const { s, h, c, a, b, th } = d
+  const { s, h, c, a, b, th, ps } = d
+  const sec = Object.fromEntries(ps.map((r) => [r.key, r]))
   const money = formatDT
   const today = h.find((x) => x.day_of_week === new Date().getDay())
   const isOpen = openNow(h)
@@ -98,7 +100,8 @@ export default function Storefront() {
 
       {/* Menu */}
       <section id="menu" className="mx-auto max-w-5xl scroll-mt-16 px-5 py-16">
-        <h2 className="font-display text-3xl">Menu</h2>
+        <h2 className="font-display text-3xl">{sec.menu?.title || 'Menu'}</h2>
+        {sec.menu?.body && <p className="mt-2 whitespace-pre-line text-pine/70">{sec.menu.body}</p>}
         <div className="mt-5 flex flex-wrap gap-2">
           {[{ id: 'all', name: 'Tout' }, ...c].map((x) => (
             <button key={x.id} onClick={() => setCat(x.id)} aria-pressed={cat === x.id}
@@ -119,8 +122,8 @@ export default function Storefront() {
       {/* Boxes */}
       <section id="boxes" className="scroll-mt-16 bg-cup">
         <div className="mx-auto max-w-5xl px-5 py-16">
-          <h2 className="font-display text-3xl">Coffrets</h2>
-          <p className="mt-2 text-pine/70">À offrir, ou à partager à table.</p>
+          <h2 className="font-display text-3xl">{sec.boxes?.title || 'Coffrets'}</h2>
+          <p className="mt-2 whitespace-pre-line text-pine/70">{sec.boxes?.body || 'À offrir, ou à partager à table.'}</p>
           <div className="mt-8 grid gap-6 md:grid-cols-3">
             {b.map((x) => (
               <article key={x.id} className={`flex flex-col border-2 border-pine p-6 ${x.is_available ? '' : 'opacity-55'}`}>
@@ -144,7 +147,8 @@ export default function Storefront() {
       {/* Nous rendre visite / Nous trouver */}
       <section id="visit" className="mx-auto grid max-w-5xl scroll-mt-16 gap-10 px-5 py-16 md:grid-cols-2">
         <div>
-          <h2 className="font-display text-3xl">Nous rendre visite</h2>
+          <h2 className="font-display text-3xl">{sec.visit?.title || 'Nous rendre visite'}</h2>
+          {sec.visit?.body && <p className="mt-3 whitespace-pre-line text-pine/70">{sec.visit.body}</p>}
           <p className="mt-4">{[s?.country, s?.city].filter(Boolean).join(', ')}</p>
           {s?.google_maps_url && (
             <a href={s.google_maps_url} target="_blank" rel="noreferrer" className="mt-2 inline-block underline">Ouvrir dans Google Maps</a>
@@ -166,7 +170,8 @@ export default function Storefront() {
           </table>
         </div>
         <div id="trouver" className="scroll-mt-16">
-          <h2 className="font-display text-3xl">Nous trouver</h2>
+          <h2 className="font-display text-3xl">{sec.find?.title || 'Nous trouver'}</h2>
+          {sec.find?.body && <p className="mt-3 whitespace-pre-line text-pine/70">{sec.find.body}</p>}
           <address className="mt-4 not-italic leading-relaxed">
             {s?.contact_name && <span className="font-medium">{s.contact_name}</span>}
             {s?.phone && <> : <a className="underline" href={`tel:${s.phone.replace(/\s/g, '')}`}>{s.phone}</a></>}

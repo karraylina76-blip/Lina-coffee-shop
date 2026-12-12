@@ -99,12 +99,26 @@ body {
 /* === 10. MAP (Leaflet) ================================================= */
 .leaflet-container { isolation: isolate; font-family: inherit; }
 
-/* === 11. ADMIN DASHBOARD =============================================== */
-/* The dashboard uses Tailwind classes and the colors of section 1.
-   Its dedicated sidebar styles will be added here with the next update. */
+/* === 11. ADMIN DASHBOARD (.admin-shell, .admin-sidebar, .admin-link, .admin-topbar) ===
+   Sidebar on the left (a slide-over panel on phones), top bar with the page title,
+   content area on the right. Cards and forms use Tailwind classes and the colors of section 1. */
+.admin-shell { display: grid; min-height: 100vh; grid-template-columns: minmax(0, 1fr); }
+.admin-sidebar { position: fixed; inset: 0 auto 0 0; z-index: 50; display: flex; flex-direction: column; width: min(18rem, 85vw); padding: 1rem; overflow-y: auto; background: var(--color-pine); color: var(--color-oat); transform: translateX(-100%); transition: transform .3s ease; }
+.admin-sidebar[data-open="true"] { transform: none; }
+.admin-group-title { margin: 1.25rem .6rem .4rem; font-size: .8rem; opacity: .6; }
+.admin-link { display: block; padding: .6rem .8rem; border-radius: .5rem; border-left: 3px solid transparent; transition: background-color .2s, border-color .2s, color .2s; }
+.admin-link:hover { background: var(--color-pine-soft); }
+.admin-link.active { background: var(--color-pine-soft); border-left-color: var(--color-crema); color: var(--color-crema); }
+.admin-main { min-width: 0; }
+.admin-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1.25rem; background: var(--color-cup); border-bottom: 1px solid rgb(0 0 0 / .1); }
+.admin-content { max-width: 64rem; padding: 1.5rem 1.25rem 4rem; }
+@media (min-width: 768px) {
+  .admin-shell { grid-template-columns: 17rem minmax(0, 1fr); }
+  .admin-sidebar { position: sticky; top: 0; z-index: auto; height: 100vh; transform: none; }
+}
 
 /* === 12. ACCESSIBILITY ================================================= */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .nav-link, .nav-link::after, .drawer, .drawer-backdrop, .drawer-link, .toast { transition: none; animation: none; }
+  .nav-link, .nav-link::after, .admin-sidebar, .admin-link, .drawer, .drawer-backdrop, .drawer-link, .toast { transition: none; animation: none; }
 }
